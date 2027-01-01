@@ -14,7 +14,7 @@ install -m 0755 "$ROOT/src/status.py" "$SHARE/status.py"
 install -m 0644 "$ROOT/src/combined_tray.py" "$SHARE/combined_tray.py"
 
 PAD_SHARE="${XDG_DATA_HOME:-$HOME/.local/share}/8bitdo-2c-battery-tray"
-if [[ -f "$PAD_SHARE/backend.py" ]]; then
+if [[ -f "$PAD_SHARE/backend.py" || -f /usr/lib/8bitdo-2c-battery-tray/backend.py ]]; then
   # Unified tray is hosted by this unit; keep the pad service from racing.
   systemctl --user disable --now 8bitdo-2c-battery-tray.service 2>/dev/null || true
   echo "Note: 8BitDo tray also installed — one combined StatusNotifier icon (this service hosts it)."

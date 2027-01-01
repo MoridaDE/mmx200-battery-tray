@@ -1,0 +1,23 @@
+# Maintainer: MoridaDE <MoridaDE@users.noreply.github.com>
+# Build from a checkout:
+#   makepkg -p packaging/arch/PKGBUILD
+# After the release tag exists, packaging/aur/PKGBUILD is the AUR recipe.
+
+pkgname=mmx200-battery-tray
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Battery tray for the Beyerdynamic MMX 200 wireless"
+arch=('any')
+url="https://github.com/MoridaDE/mmx200-battery-tray"
+license=('MIT')
+depends=('python' 'python-pyqt6' 'python-dbus')
+optdepends=('bluez: live battery percentage over Bluetooth')
+install=mmx200-battery-tray.install
+source=()
+sha256sums=()
+
+package() {
+  local root
+  root="$(cd "$startdir/../.." && pwd)"
+  make -C "$root" install PREFIX=/usr DESTDIR="$pkgdir"
+}

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.4.0 — 2027-01-02
+
+### Added
+- Distribution packages: the existing shell install, an Arch/CachyOS package,
+  an AUR recipe, and a Debian `.deb`.
+
+### Fixed
+- The headset no longer stays marked connected from a stale link-up or from
+  input events while it is off. Until the codec has been heard, silence on
+  the dongle mic means disconnected.
+
 ## v1.3.0 — 2026-11-04
 
 ### Added

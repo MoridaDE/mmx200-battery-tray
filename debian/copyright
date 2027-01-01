@@ -1,0 +1,7 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: mmx200-battery-tray
+Source: https://github.com/MoridaDE/mmx200-battery-tray
+
+Files: *
+Copyright: 2026 MoridaDE
+License: MIT

@@ -1,0 +1,14 @@
+post_install() {
+  if command -v udevadm >/dev/null; then
+    udevadm control --reload-rules || true
+    udevadm trigger --subsystem-match=hidraw --subsystem-match=input || true
+  fi
+  echo "Enable the tray as your user:"
+  echo "  systemctl --user daemon-reload"
+  echo "  systemctl --user enable --now mmx200-battery-tray.service"
+  echo "If the 8BitDo tray is also installed, this service hosts the combined icon."
+}
+
+post_upgrade() {
+  post_install
+}

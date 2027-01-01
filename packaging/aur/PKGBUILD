@@ -1,0 +1,19 @@
+# Maintainer: MoridaDE <MoridaDE@users.noreply.github.com>
+# AUR recipe. Publish after the v1.4.0 tag exists, then replace SKIP with the tarball checksum.
+
+pkgname=mmx200-battery-tray
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Battery tray for the Beyerdynamic MMX 200 wireless"
+arch=('any')
+url="https://github.com/MoridaDE/mmx200-battery-tray"
+license=('MIT')
+depends=('python' 'python-pyqt6' 'python-dbus')
+optdepends=('bluez: live battery percentage over Bluetooth')
+install=mmx200-battery-tray.install
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  make -C "$pkgname-$pkgver" install PREFIX=/usr DESTDIR="$pkgdir"
+}

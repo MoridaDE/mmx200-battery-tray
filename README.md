@@ -46,6 +46,8 @@ Bluetooth. Vollständig KI-generiert (Cursor Agent), Feedback durch Morida.
 
 ## Installation
 
+Shell install on CachyOS, Arch, and other desktops (user prefix, `~/.local`):
+
 ```bash
 git clone https://github.com/MoridaDE/mmx200-battery-tray.git
 cd mmx200-battery-tray
@@ -53,6 +55,26 @@ pip install --user -r requirements.txt   # or distro packages: python-pyqt6, pyt
 ./install.sh
 sudo cp packaging/71-mmx200-hidraw.rules /etc/udev/rules.d/
 sudo udevadm control --reload && sudo udevadm trigger
+```
+
+Arch / CachyOS package from a checkout:
+
+```bash
+./packaging/build-arch.sh
+sudo pacman -U dist/mmx200-battery-tray-1.4.0-1-any.pkg.tar.zst
+systemctl --user daemon-reload
+systemctl --user enable --now mmx200-battery-tray.service
+```
+
+The AUR recipe is `packaging/aur/PKGBUILD`. It expects the `v1.4.0` tag.
+
+Debian package:
+
+```bash
+./packaging/build-deb.sh
+sudo apt install ./dist/mmx200-battery-tray_1.4.0-1_all.deb
+systemctl --user daemon-reload
+systemctl --user enable --now mmx200-battery-tray.service
 ```
 
 ```bash

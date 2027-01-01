@@ -1,0 +1,6 @@
+mmx200-battery-tray (1.4.0-1) unstable; urgency=medium
+
+  * Next version: distribution packages for the shell install, Arch/CachyOS,
+    and Debian.
+
+ -- MoridaDE <MoridaDE@users.noreply.github.com>  Fri, 01 Jan 2027 22:55:00 +0100

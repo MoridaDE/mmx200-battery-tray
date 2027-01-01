@@ -30,8 +30,23 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-MMX_SHARE = Path(os.path.expanduser("~/.local/share/mmx200-battery-tray"))
-PAD_SHARE = Path(os.path.expanduser("~/.local/share/8bitdo-2c-battery-tray"))
+def _share_dir(name: str) -> Path:
+    """Prefer a user install, then a system package."""
+    candidates: list[Path] = []
+    data_home = os.environ.get("XDG_DATA_HOME")
+    if data_home:
+        candidates.append(Path(data_home) / name)
+    candidates.append(Path.home() / ".local/share" / name)
+    candidates.append(Path("/usr/lib") / name)
+    candidates.append(Path("/usr/share") / name)
+    for path in candidates:
+        if (path / "backend.py").is_file():
+            return path
+    return candidates[0]
+
+
+MMX_SHARE = _share_dir("mmx200-battery-tray")
+PAD_SHARE = _share_dir("8bitdo-2c-battery-tray")
 COMBINED_CONFIG = Path(os.path.expanduser("~/.config/device-battery-combined"))
 LOCK_PATH = COMBINED_CONFIG / "tray.lock"
 

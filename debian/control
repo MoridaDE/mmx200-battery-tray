@@ -1,0 +1,16 @@
+Source: mmx200-battery-tray
+Section: utils
+Priority: optional
+Maintainer: MoridaDE <MoridaDE@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://github.com/MoridaDE/mmx200-battery-tray
+Rules-Requires-Root: no
+
+Package: mmx200-battery-tray
+Architecture: all
+Depends: ${misc:Depends}, python3, python3-pyqt6, python3-dbus
+Recommends: bluez
+Description: Battery tray for the Beyerdynamic MMX 200 wireless
+ StatusNotifier tray for the MMX 200 over the LL USB dongle, the USB-C cable,
+ and Bluetooth. Live battery percentage is available over Bluetooth GATT.

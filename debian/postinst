@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ] && command -v udevadm >/dev/null; then
+  udevadm control --reload-rules || true
+  udevadm trigger --subsystem-match=hidraw --subsystem-match=input || true
+fi
+
+#DEBHELPER#
+
+exit 0
