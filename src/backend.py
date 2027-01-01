@@ -6,7 +6,6 @@ from __future__ import annotations
 import glob
 import os
 import select
-import struct
 import subprocess
 import threading
 import time
@@ -95,6 +94,7 @@ class Mmx200Backend:
         self._last_mic_probe = 0.0
         self._mic_quiet = 0
         self._mic_settled = False
+        self._mic_heard = False
         self._hid_lock = threading.Lock()
         self._stop = threading.Event()
         self._watch = watch
@@ -103,13 +103,9 @@ class Mmx200Backend:
         self._load_link()
         if not watch:
             return
-        self._evdev_thread = threading.Thread(
-            target=self._evdev_loop, name="mmx-evdev", daemon=True
-        )
         self._hid_thread = threading.Thread(
             target=self._hidraw_loop, name="mmx-hidraw", daemon=True
         )
-        self._evdev_thread.start()
         self._hid_thread.start()
 
     def note_activity(self) -> None:
@@ -279,20 +275,28 @@ class Mmx200Backend:
         with self._hid_lock:
             self._hid_seen_live = True
             self._link_via = "hid"
+            if linked:
+                # A plug-in report can repeat an old "up". Require a fresh
+                # silence check before that is allowed to stick.
+                self._mic_quiet = 0
+                if not self._mic_heard:
+                    self._mic_settled = False
         self._set_linked(linked, persist=True)
 
     def _maybe_mic_probe(self) -> None:
-        """Steady-state link when no 0x55 edge has arrived this session.
+        """Silence check until the headset codec has actually been heard.
 
-        The LL dongle emits the HID link report only on power toggle. Exact
-        digital silence on the USB mic means RF down; a noise floor means the
-        headset codec is up. Opening that source is what the desktop shows as
-        the microphone in use, so this runs only until the session has a
-        decision: one noisy reading, or three quiet ones. Later on/off comes
-        from HID and does not open the mic again.
+        The dongle can report link-up when it enumerates, including after a
+        boot where the headset is already off. Exact digital silence means
+        that report is stale. One noise-floor reading means the codec is up;
+        the mic is not opened again after that.
         """
         with self._hid_lock:
-            if self._hid_seen_live or self._mic_settled:
+            if self._mic_heard:
+                return
+            if self._hid_seen_live and self._hid_linked is False:
+                return
+            if self._mic_settled and self._hid_linked is not True:
                 return
         now = time.time()
         if now - self._last_mic_probe < 8.0:
@@ -304,14 +308,19 @@ class Mmx200Backend:
             return
         if linked:
             self._mic_quiet = 0
-        else:
-            self._mic_quiet += 1
-            if self._mic_quiet < 3:
-                return
+            with self._hid_lock:
+                self._link_via = "mic"
+                self._mic_settled = True
+                self._mic_heard = True
+            self._set_linked(True, persist=True)
+            return
+        self._mic_quiet += 1
+        if self._mic_quiet < 3:
+            return
         with self._hid_lock:
             self._link_via = "mic"
             self._mic_settled = True
-        self._set_linked(linked, persist=True)
+        self._set_linked(False, persist=True)
 
     def _mmx_source(self) -> Optional[str]:
         try:
@@ -366,54 +375,6 @@ class Mmx200Backend:
             if peak >= 8:
                 return True
         return peak >= 3
-
-    def _evdev_loop(self) -> None:
-        while not self._stop.is_set():
-            nodes: list[str] = []
-            for name_path in glob.glob("/sys/class/input/input*/name"):
-                try:
-                    name = open(name_path, encoding="utf-8").read().strip().lower()
-                except OSError:
-                    continue
-                if "beyer" not in name and "ll adapter" not in name:
-                    continue
-                base = os.path.dirname(name_path)
-                for event in glob.glob(f"{base}/event*"):
-                    nodes.append(f"/dev/input/{os.path.basename(event)}")
-            fds: list[int] = []
-            try:
-                for node in nodes:
-                    try:
-                        fds.append(os.open(node, os.O_RDONLY | os.O_NONBLOCK))
-                    except OSError:
-                        continue
-                if not fds:
-                    self._stop.wait(2.0)
-                    continue
-                while not self._stop.is_set():
-                    ready, _, _ = select.select(fds, [], [], 1.0)
-                    for fd in ready:
-                        try:
-                            data = os.read(fd, 24 * 16)
-                        except OSError:
-                            continue
-                        off = 0
-                        while off + 24 <= len(data):
-                            _sec, _nsec, typ, _code, _val = struct.unpack(
-                                "llHHi", data[off : off + 24]
-                            )
-                            off += 24
-                            if typ != 0:
-                                self._last_button = time.time()
-                                self._note_hid_link(True)
-                                break
-            finally:
-                for fd in fds:
-                    try:
-                        os.close(fd)
-                    except OSError:
-                        pass
-            self._stop.wait(0.3)
 
     def _save_last_bt(self, pct: int) -> None:
         """Commit a real BT/% calibration anchor; may learn drain_hours from prior use."""
